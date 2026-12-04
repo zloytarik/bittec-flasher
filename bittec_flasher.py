@@ -87,6 +87,18 @@ CALIB_PATTERNS = [
 
 RO_RE = [re.compile(p, re.IGNORECASE) for p in READONLY_PATTERNS]
 CAL_RE = [re.compile(p, re.IGNORECASE) for p in CALIB_PATTERNS]
+EXTRA_RO_RE = [
+    re.compile(p, re.IGNORECASE)
+    for p in (
+        r"^MIS_TOTAL$",
+        r"^FENCE_TOTAL$",
+        r"^RALLY_TOTAL$",
+        r"^FORMAT_VERSION$",
+        r"^SYSID_SW_(MREV|TYPE)$",
+        r"^BRD_BOOT_COUNT$",
+        r"^SIM_",
+    )
+]
 import json
 
 CFG_PATH = (
@@ -1241,39 +1253,64 @@ class BittecFlasherGUI:
         written, skipped = 0, 0
         missing, failed = [], []
 
-        for name, want in target.items():
+        cur_map = {k.strip().upper(): v for k, v in current.items()}
+        tgt_map = {
+            k.strip().upper(): v
+            for k, v in target.items()
+            if not any(rx.match(k.strip()) for rx in EXTRA_RO_RE)
+        }
+
+        def _prio(item):
+            k = item[0]
+            return (0 if k.endswith(("_ENABLE", "_TYPE", "_DRIVER", "_PROTOCOL", "_OPTIONS")) else 1, k)
+
+        for name, want in sorted(tgt_map.items(), key=_prio):
             if self.stop_event.is_set():
                 raise InterruptedError("Зупинено користувачем")
-            if name not in current:
+            if name not in cur_map:
                 missing.append(name)
                 continue
-            cur_val, ptype = current[name]
+            cur_val, ptype = cur_map[name]
             if math.isclose(cur_val, want, rel_tol=1e-5, abs_tol=1e-4):
                 skipped += 1
                 continue
 
-            ok = False
-            for _ in range(3):
+            accepted = False
+            for attempt in range(4):
+                if self.stop_event.is_set():
+                    raise InterruptedError("Зупинено користувачем")
+                while conn.recv_match(blocking=False) is not None:
+                    pass
                 conn.mav.param_set_send(
                     conn.target_system,
                     conn.target_component,
-                    name.encode("utf-8"),
+                    name.encode("ascii"),
                     float(want),
-                    ptype,
+                    int(ptype),
                 )
-                t0 = time.time()
-                while time.time() - t0 < 1.5:
-                    msg = conn.recv_match(type="PARAM_VALUE", blocking=True, timeout=0.5)
-                    if msg and norm_param_id(msg.param_id) == name:
-                        if math.isclose(float(msg.param_value), want, rel_tol=1e-4, abs_tol=1e-3):
-                            ok = True
+                deadline = time.time() + (0.45 if attempt == 0 else 0.75)
+                while time.time() < deadline:
+                    msg = conn.recv_match(type="PARAM_VALUE", blocking=True, timeout=0.15)
+                    if msg is None:
+                        continue
+                    rx_name = norm_param_id(msg.param_id).strip().upper()
+                    if rx_name == name:
+                        rx_val = float(msg.param_value)
+                        cur_map[name] = (rx_val, int(msg.param_type))
+                        if math.isclose(rx_val, want, rel_tol=1e-4, abs_tol=1e-3):
+                            accepted = True
                         break
-                if ok:
+                if accepted:
                     break
-            if ok:
+                time.sleep(0.1)
+
+            if accepted:
                 written += 1
             else:
                 failed.append(name)
+
+        if written > 0:
+            time.sleep(0.8)
 
         return written, skipped, missing, failed
 
