@@ -40,7 +40,7 @@ from pymavlink.dialects.v20 import ardupilotmega as _mav20  # noqa: E402, F401
 from pymavlink.dialects.v20 import common as _mav20_common  # noqa: E402, F401
 
 APP_NAME = "Bittec Flasher"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 APP_COPYRIGHT = "© 2026 Bittec (https://bittec.com.ua)"
 APP_REPO = "https://github.com/zloytarik/bittec-flasher"
 
@@ -86,6 +86,9 @@ CALIB_PATTERNS = [
 ]
 
 RO_RE = [re.compile(p, re.IGNORECASE) for p in READONLY_PATTERNS]
+import compare_tools as cmp_tools
+import compare_ui as cmp_ui
+
 CAL_RE = [re.compile(p, re.IGNORECASE) for p in CALIB_PATTERNS]
 EXTRA_RO_RE = [
     re.compile(p, re.IGNORECASE)
@@ -128,6 +131,8 @@ UI_TEXT = {
         "chk_skip_flash": "Тільки підготувати й залити параметри (пропустити прошивку .apj / .hex)",
         "chk_skip_params": "Тільки прошити контролер (пропустити підготовку й заливку параметрів)",
         "btn_prep": "Тільки підготувати параметри",
+        "btn_compare": "Порівняти з польотником",
+        "cmp_need_input": "Оберіть хоча б файл прошивки або файл параметрів для порівняння.",
         "btn_run": "Підготувати та прошити",
         "btn_stop": "Зупинити",
         "btn_clear": "Очистити лог",
@@ -174,6 +179,8 @@ UI_TEXT = {
         "chk_skip_flash": "Prepare and upload parameters only (skip .apj / .hex flashing)",
         "chk_skip_params": "Flash controller only (skip parameter preparation and upload)",
         "btn_prep": "Prepare Parameters Only",
+        "btn_compare": "Compare with FC",
+        "cmp_need_input": "Select at least a firmware file or a parameter file to compare.",
         "btn_run": "Prepare & Flash",
         "btn_stop": "Stop",
         "btn_clear": "Clear Log",
@@ -612,6 +619,7 @@ class BittecFlasherGUI:
         self.chk_skip_flash.configure(text=self._t("chk_skip_flash"))
         self.chk_skip_params.configure(text=self._t("chk_skip_params"))
         self.btn_prep.configure(text=self._t("btn_prep"))
+        self.btn_compare.configure(text=self._t("btn_compare"))
         self.btn_run.configure(text=self._t("btn_run"))
         self.btn_stop.configure(text=self._t("btn_stop"))
         self.btn_about.configure(text=self._t("btn_about"))
@@ -706,6 +714,8 @@ class BittecFlasherGUI:
         self.btn_prep.pack(side="left", padx=(0, 8))
         self.btn_run = ttk.Button(frame_btns, text=self._t("btn_run"), command=self.start_full_process)
         self.btn_run.pack(side="left", padx=(0, 8))
+        self.btn_compare = ttk.Button(frame_btns, text=self._t("btn_compare"), command=self.start_compare)
+        self.btn_compare.pack(side="left", padx=(0, 8))
         self.btn_stop = ttk.Button(frame_btns, text=self._t("btn_stop"), command=self.stop_process, state="disabled")
         self.btn_stop.pack(side="left")
         self.btn_about = ttk.Button(frame_btns, text=self._t("btn_about"), command=self._show_about)
@@ -894,6 +904,7 @@ class BittecFlasherGUI:
     def _set_running(self, running: bool):
         state_idle = "disabled" if running else "normal"
         self.btn_prep.configure(state=state_idle)
+        if hasattr(self, "btn_compare"): self.btn_compare.configure(state=state_idle)
         self.btn_run.configure(state=state_idle)
         self.btn_stop.configure(state="normal" if running else "disabled")
 
@@ -929,6 +940,8 @@ class BittecFlasherGUI:
                         "3. Дочекайтеся звуку підключення Windows і натисніть «Повторити».",
                     )
                     ev.set()
+                elif kind == "compare_result":
+                    cmp_ui.open_compare_window(self.root, payload[0], payload[1], self.lang_var.get())
                 elif kind == "done":
                     self._set_running(False)
                     ok, summary = payload
@@ -974,6 +987,68 @@ class BittecFlasherGUI:
                 return None
 
         return fw_path, param_path
+
+    def start_compare(self):
+        if self.worker and self.worker.is_alive():
+            return
+        fw_str = self.fw_var.get().strip()
+        param_str = self.param_var.get().strip()
+        fw_path = Path(fw_str) if fw_str else None
+        param_path = Path(param_str) if param_str else None
+        if fw_path and not fw_path.is_file():
+            messagebox.showerror("Помилка", "Файл прошивки не знайдено.")
+            return
+        if param_path and not param_path.is_file():
+            messagebox.showerror("Помилка", "Файл параметрів не знайдено.")
+            return
+        if not fw_path and not param_path:
+            messagebox.showwarning("Увага", self._t("cmp_need_input"))
+            return
+        self.stop_event.clear()
+        self._set_running(True)
+        self.worker = threading.Thread(target=self._run_compare, args=(fw_path, param_path), daemon=True)
+        self.worker.start()
+
+    def _run_compare(self, fw_path, param_path):
+        conn = None
+        try:
+            pv = self.port_var.get().strip()
+            explicit_port = None if pv in ("Авто", "Auto", "") else pv.split()[0]
+            lang = self.lang_var.get()
+            self.log_queue.put(("status", "Comparing with FC..." if lang == "en" else "Порівняння з контролером..."))
+            self.log_queue.put(("progress", 10))
+            self.log("[COMPARE] Підключення до контролера по MAVLink...")
+            file_fw = cmp_tools.inspect_firmware_file(fw_path)
+            conn = self._connect_mavlink(explicit_port, timeout_total=30)
+            fc_fw = cmp_tools.fetch_fc_firmware_info(conn)
+            fw_cmp = cmp_tools.compare_firmware(file_fw, fc_fw)
+            self.log_queue.put(("progress", 35))
+            p_cmp = None
+            if param_path:
+                self.log("[COMPARE] Зчитування параметрів контролера по MAVLink...")
+                file_params = cmp_tools.parse_param_file_raw(param_path)
+                fc_params = cmp_ui.read_fc_params_mavlink(conn, self.stop_event)
+                p_cmp = cmp_tools.compare_params(file_params, fc_params)
+                p_cmp["file_name"] = param_path.name
+            self.log_queue.put(("progress", 95))
+            for line in cmp_tools.format_log_report(fw_cmp, p_cmp, lang):
+                self.log(line)
+            self.log_queue.put(("compare_result", (fw_cmp, p_cmp)))
+            self.log_queue.put(("progress", 100))
+            self.log_queue.put(("status", self._t("status_ready")))
+            self.log_queue.put(("done", (True, "")))
+        except InterruptedError:
+            self.log("[COMPARE] Зупинено користувачем.")
+            self.log_queue.put(("done", (True, "")))
+        except Exception as e:
+            self.log(f"[COMPARE] Помилка: {e}")
+            self.log_queue.put(("done", (False, f"Помилка: {e}")))
+        finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     def start_prepare_only(self):
         res = self._validate_inputs(need_fw=False, need_param=True)
