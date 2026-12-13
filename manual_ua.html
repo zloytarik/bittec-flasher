@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bittec Flasher v1.3.0 — Повна інструкція користувача</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #d1d5db;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --heading: #0f172a;
+      --muted: #64748b;
+      --primary: #198754;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --danger-bg: #fdf2f2;
+      --danger-border: #dc2626;
+      --danger-text: #7f1d1d;
+      --warn-bg: #fefce8;
+      --warn-border: #eab308;
+      --warn-text: #713f12;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --info-bg: #f1f5f9;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Бічна навігація */
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #f59e0b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--heading);
+    }
+
+    .ver-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-list li {
+      margin-bottom: 6px;
+    }
+
+    .nav-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-list a:hover {
+      background: var(--info-bg);
+      border-color: var(--border-soft);
+      color: var(--accent);
+    }
+
+    .nav-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Основний контент */
+    .content {
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--info-bg);
+      border: 1px solid var(--border-soft);
+      color: #334155;
+    }
+
+    .badge.green {
+      background: var(--ok-bg);
+      border-color: #86efac;
+      color: var(--ok-text);
+    }
+
+    .badge.blue {
+      background: var(--accent-soft);
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      color: var(--heading);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: var(--heading);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 16px;
+      color: var(--heading);
+    }
+
+    p { margin: 0 0 12px; }
+
+    ul, ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 13.5px;
+      margin: 10px 0 14px;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* Кольорові блоки */
+    .alert {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border-left: 4px solid;
+      font-size: 14.5px;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .alert.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .alert.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .alert.info {
+      background: var(--info-bg);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Таблиці */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--heading);
+      font-weight: 700;
+    }
+
+    /* Кольорові мітки вкладок порівняння */
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    .chip-red { background: #fee2e2; color: #991b1b; }
+    .chip-blue { background: #e0e7ff; color: #3730a3; }
+    .chip-orange { background: #ffedd5; color: #9a3412; }
+    .chip-slate { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .chip-yellow { background: #fef3c7; color: #92400e; }
+    .chip-gray { background: #ffffff; color: #777777; border: 1px solid #d1d5db; }
+    .chip-green { background: #dcfce7; color: #166534; }
+
+    /* Кроки */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 16px;
+      counter-reset: step-counter;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 12px 14px 12px 46px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      counter-increment: step-counter;
+    }
+
+    .step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verify {
+      display: block;
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: #166534;
+    }
+
+    .btn-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .sidebar { display: none; }
+      .layout { display: block; max-width: 100%; padding: 0; }
+      .card { border: none; padding: 0 0 18px; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Ліва навігація -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-title">Bittec Flasher</span>
+        <span class="ver-pill">v1.3.0</span>
+      </div>
+      <ul class="nav-list">
+        <li><a href="#safety">1. Безпека та перший запуск</a></li>
+        <li><a href="#interface">2. Огляд вікна програми</a></li>
+        <li><a href="#compare">3. Порівняння з польотником</a></li>
+        <li><a href="#flash-apj">4. Оновлення ArduPilot (.apj)</a></li>
+        <li><a href="#flash-dfu">5. Первинна прошивка DFU</a></li>
+        <li><a href="#batch-params">6. Параметри та серія бортів</a></li>
+        <li><a href="#troubleshooting">7. Типові помилки та рішення</a></li>
+        <li><a href="#license">8. Ліцензія та підтримка</a></li>
+      </ul>
+      <div class="nav-meta">
+        Офлайн-довідник користувача.<br>
+        Сумісність: Windows 10 / 11 (x64), Pixhawk 6C, Matek H743, ArduPilot.
+      </div>
+    </aside>
+
+    <!-- Основна частина -->
+    <main class="content">
+      <!-- Шапка -->
+      <section class="card">
+        <div class="hero-top">
+          <span class="badge green">Версія v1.3.0</span>
+          <span class="badge blue">Українська / English</span>
+          <span class="badge">Windows 10 / 11 (x64)</span>
+          <span class="badge">ArduPilot (.apj) + STM32 DFU</span>
+          <span class="badge">GNU GPLv3</span>
+        </div>
+        <h1>Bittec Flasher — Інструкція користувача</h1>
+        <p>
+          <strong>Bittec Flasher</strong> — автономна інженерна утиліта для прошивки польотних контролерів (Pixhawk 6C, Pixhawk 6C Mini, Matek H743 та інших плат ArduPilot), безпечного перенесення параметрів на серію бортів, створення резервних копій та швидкого порівняння прошивки й налаштувань контролера з еталонними файлами без перезапису.
+        </p>
+        <div class="alert info">
+          <span class="alert-title">Швидкий вибір потрібного розділу</span>
+          Потрібно лише <strong>перевірити борт без змін</strong> — переходьте до розділу <a href="#compare">«3. Порівняння з польотником»</a>.<br>
+          Потрібно <strong>оновити прошивку і залити параметри</strong> на Pixhawk 6C — розділ <a href="#flash-apj">«4. Оновлення ArduPilot (.apj)»</a>.<br>
+          Потрібно <strong>прошити нову чисту плату</strong> через кнопку BOOT — розділ <a href="#flash-dfu">«5. Первинна прошивка DFU»</a>.
+        </div>
+      </section>
+
+      <!-- 1. Безпека -->
+      <section class="card" id="safety">
+        <h2>1. Правила безпеки та перший запуск</h2>
+
+        <div class="alert danger">
+          <span class="alert-title">ОБОВ'ЯЗКОВІ ВИМОГИ БЕЗПЕКИ ПЕРЕД ПІДКЛЮЧЕННЯМ</span>
+          <ul>
+            <li><strong>Зніміть усі пропелери</strong> (або від'єднайте двигуни / систему запалювання ДВЗ).</li>
+            <li><strong>Від'єднайте силовий акумулятор</strong> від борту. Для прошивки, порівняння та запису параметрів живлення контролера здійснюється лише від USB-порту комп'ютера.</li>
+            <li><strong>Підключайте контролер напряму</strong> у справний USB-порт ПК якісним кабелем передачі даних (без пасивних USB-хабів).</li>
+            <li><strong>Закрийте всі програми, що використовують COM-порт:</strong> Mission Planner, QGroundControl, Betaflight Configurator, PuTTY тощо.</li>
+          </ul>
+        </div>
+
+        <h3>Перший запуск у Windows (SmartScreen)</h3>
+        <p>
+          Програма поширюється як автономний файл <code>BittecFlasher.exe</code> і не потребує встановлення чи наявності Python. Оскільки проєкт є відкритим і не має комерційного цифрового підпису, при першому запуску Windows може показати синє вікно <em>«Windows захистила ваш ПК»</em>:
+        </p>
+        <ol>
+          <li>Натисніть посилання <strong>«Докладніше»</strong> (<em>More info</em>).</li>
+          <li>Натисніть кнопку <strong>«Виконати в будь-якому разі»</strong> (<em>Run anyway</em>).</li>
+        </ol>
+
+        <h3>Перевірка цілісності файлу (SHA-256)</h3>
+        <p>Щоб переконатися, що файл <code>BittecFlasher.exe</code> не пошкоджений і відповідає офіційному релізу, відкрийте <strong>Windows PowerShell</strong> у папці з файлом та виконайте команду:</p>
+        <pre><code>Get-FileHash BittecFlasher.exe -Algorithm SHA256</code></pre>
+        <p>Звірте отриманий 64-символьний рядок із файлом <code>SHA256SUMS.txt</code> на сторінці релізу GitHub або на <code>bittec.com.ua/bittec-flasher/</code>.</p>
+      </section>
+
+      <!-- 2. Огляд інтерфейсу -->
+      <section class="card" id="interface">
+        <h2>2. Огляд вікна програми</h2>
+        <p>У верхньому правому куті вікна розташований перемикач мов <span class="btn-tag">UA</span> / <span class="btn-tag">ENG</span>. Обрана мова автоматично зберігається у файлі <code>bittec_flasher_cfg.json</code> поруч із програмою.</p>
+
+        <h3>Блок «Файли прошивки та параметрів»</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%;">Елемент</th>
+                <th>Призначення та рекомендовані формати</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Прошивка (.apj / .hex / .bin)</strong></td>
+                <td>
+                  Еталонний файл прошивки на ПК:<br>
+                  • <code>.apj</code> — стандартне оновлення ArduPilot для плат із завантажувачем (Pixhawk 6C, Matek H743 після першої прошивки).<br>
+                  • <code>*_with_bl.hex</code> або <code>.bin</code> — первинна прошивка чистих плат STM32 у режимі DFU (разом із завантажувачем).
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Параметри (.param / .parm, опційно)</strong></td>
+                <td>Еталонний файл налаштувань польотного контролера (збережений із Mission Planner). Можна залишити порожнім, якщо ви плануєте лише прошити або порівняти саму прошивку.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Блок «Підключення та параметри заливки»</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 34%;">Елемент / Галочка</th>
+                <th>Що робить і коли вмикати</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>COM-порт</strong> (за замовчуванням <code>Авто</code>)</td>
+                <td>У режимі <code>Авто</code> програма сама знаходить контролер по MAVLink і підхоплює порт завантажувача (включно з <code>Pixhawk6C BL</code>). Ручний вибір потрібен лише якщо до ПК підключено кілька пристроїв одночасно.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Оновити порти</span></td>
+                <td>Повторно сканує список COM-портів Windows після підключення кабелю.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Перевірити DFU</span></td>
+                <td>Перевіряє через вбудований <code>dfu-util</code>, чи бачить Windows плату в режимі завантаження STM32 DFU (через кнопку <code>BOOT</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Зняти захист</span></td>
+                <td>Знімає апаратний захист пам'яті мікроконтролера (RDP / WRP) у режимі DFU. <strong>Увага:</strong> ця операція повністю стирає пам'ять контролера!</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Вичистити калібрування датчиків</strong></td>
+                <td>Видаляє з файлу параметрів індивідуальні калібрування акселерометра, гіроскопа та компаса (<code>INS_ACC*</code>, <code>INS_GYR*</code>, <code>COMPASS_*</code>). <strong>Обов'язково вмикайте для серійної заливки різних бортів</strong>, щоб не перенести чужі калібрування.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Не перезаписувати налаштування сервоприводів</strong></td>
+                <td>Ігнорує всі параметри <code>SERVO*</code>. Корисно, коли на борту вже механічно відрегульовані тяги, тримери та реверси рульових поверхонь, і їх потрібно зберегти.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Створити резервну копію параметрів перед перезаписом</strong></td>
+                <td>Перед записом нових налаштувань зчитує всі поточні параметри контролера по MAVLink та зберігає файл у автоматично створену підпапку <code>backup_YYYY-MM-DD</code>. Назву файлу та базову папку можна змінити кнопкою <span class="btn-tag">Папка...</span>.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Тільки підготувати й залити параметри</strong></td>
+                <td>Пропускає етап прошивки <code>.apj / .hex</code>. Програма очищає файл параметрів і заливає його на контролер.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Тільки прошити контролер</strong></td>
+                <td>Пропускає роботу з параметрами і виконує лише запис прошивки на контролер.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Керуючі кнопки внизу вікна</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 30%;">Кнопка</th>
+                <th>Дія</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="btn-tag">Тільки підготувати параметри</span></td>
+                <td>Не підключається до контролера. Створює поруч із вашим файлом очищений файл <code>*_clean.param</code> та звіт видалених рядків.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Підготувати та прошити</span></td>
+                <td>Основна кнопка запуску: виконує вибрані етапи (резервна копія → прошивка → 3-прохідна заливка параметрів → фінальна перевірка).</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Порівняти з польотником</span></td>
+                <td><strong>Безпечний режим «тільки читання»</strong>. Зчитує версію прошивки та параметри з підключеного контролера і порівнює їх з обраними файлами на ПК без жодного перезапису.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Зупинити</span></td>
+                <td>Коректно перериває поточну операцію. Не натискайте під час безпосереднього стирання/запису флеш-пам'яті без крайньої потреби.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Очистити лог</span> / <span class="btn-tag">Про програму</span></td>
+                <td>Очищає текстовий «Журнал виконання» або показує довідку про версію, авторів та ліцензію.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Порівняння з польотником -->
+      <section class="card" id="compare">
+        <h2>3. Порівняння з польотником (перевірка без змін)</h2>
+        <p>
+          Ця функція дозволяє за 10–20 секунд перевірити, чи відповідає конкретний борт вашим еталонним файлам прошивки та параметрів. Програма <strong>нічого не змінює</strong> у пам'яті контролера.
+        </p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Оберіть еталонні файли на ПК.</strong> Вкажіть файл прошивки (<code>.apj</code> / <code>.hex</code> / <code>.bin</code>), файл параметрів (<code>.param</code> / <code>.parm</code>) або обидва файли одночасно.
+            <span class="verify">Перевірка: шлях до потрібного файлу (або обох файлів) відображається у верхніх полях програми.</span>
+          </li>
+          <li>
+            <strong>Підключіть польотний контролер по USB</strong> (без силового АКБ, Mission Planner закрито) та дочекайтеся його запуску (5–10 секунд).
+            <span class="verify">Перевірка: світлодіод живлення контролера світиться, Windows розпізнала COM-порт.</span>
+          </li>
+          <li>
+            <strong>Натисніть кнопку <span class="btn-tag">Порівняти з польотником</span>.</strong>
+            <span class="verify">Перевірка: у «Журналі виконання» з'явиться текстовий звіт із тегом <code>[COMPARE]</code>, а поверх програми відкриється окреме вікно з результатами.</span>
+          </li>
+        </ol>
+
+        <h3>Як читати верхню таблицю порівняння прошивки</h3>
+        <p>У верхній частині вікна порівнюються два рядки: <strong>«Прошивка на польотнику»</strong> (зчитано по MAVLink) та <strong>«Еталонний файл (на ПК)»</strong>:</p>
+        <ul>
+          <li><span class="chip chip-green">Зелений колір</span> у колонках <strong>Git-хеш</strong> та <strong>ID плати</strong> — прошивки повністю ідентичні.</li>
+          <li><span class="chip chip-red">Червоний колір</span> — виявлено розбіжність. У заголовку плашки прямо вказано причину: <em>різна версія / git-хеш</em> або <em>різна модель плати (board_id)</em>.</li>
+        </ul>
+
+        <h3>Як читати 4 вкладки порівняння параметрів</h3>
+        <p>Кожен параметр із вашого еталонного файлу автоматично розподіляється у свою вкладку. Колонки таблиці показують значення <strong>«На польотнику»</strong> та <strong>«Еталон (файл на ПК)»</strong>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%;">Вкладка / Колір</th>
+                <th>Що всередині та як реагувати</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="chip chip-red">Основні відмінності</span></td>
+                <td>Головні робочі параметри польоту, інтерфейсів, батареї, CAN, GPS, ПІД-регуляторів (наприклад, <code>ARSPD_TYPE</code>, <code>CAN_P1_DRIVER</code>, <code>SERIAL*</code>). <strong>Саме цю вкладку перевіряйте в першу чергу.</strong></td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-blue">Сервоприводи SERVO*</span></td>
+                <td>Усі параметри <code>SERVO1_*</code> … <code>SERVO16_*</code> (тримери, мінімуми, максимуми, реверси, функції виходів). Допомагає швидко побачити індивідуальні відмінності механіки конкретного борту.</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-orange">Калібровки</span></td>
+                <td>Дані калібрування акселерометра, гіроскопа, компаса, датчика повітряної швидкості та тримів горизонту (<code>INS_ACC*</code>, <code>INS_GYR*</code>, <code>COMPASS_*</code>, <code>ARSPD*_OFFSET</code>, <code>AHRS_TRIM_*</code>). На різних бортах ці числа <strong>повинні відрізнятися</strong>.</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-slate">Незмінні / службові</span></td>
+                <td>Параметри «тільки для читання» та внутрішні лічильники (<code>*_DEVID</code>, <code>STAT_*</code>, <code>MIS_TOTAL</code>, <code>FENCE_TOTAL</code>, <code>RALLY_TOTAL</code>, <code>BARO*_GND_PRESS</code>, <code>INS_*_CALTEMP</code>). Контролер змінює їх сам — відмінності тут є нормою.</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-yellow">Відсутній на польотнику</span></td>
+                <td>Параметр є в еталонному файлі, але відсутній у поточній прошивці контролера (наприклад, через іншу версію ArduPilot або вимкнений драйвер <code>*_ENABLE = 0</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-gray">Однакові (сірий текст)</span></td>
+                <td>Параметри, значення яких повністю збігаються. Їх можна приховати або показати прапорцем <strong>«Показувати однакові (сірим)»</strong> у правому куті над вкладками.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Оновлення .apj -->
+      <section class="card" id="flash-apj">
+        <h2>4. Сценарій 1: Оновлення прошивки ArduPilot (.apj) та заливка параметрів</h2>
+        <p>Використовуйте цей сценарій для <strong>Pixhawk 6C / 6C Mini</strong> та будь-яких контролерів, на яких уже встановлено завантажувач ArduPilot.</p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Оберіть файли:</strong> натисніть <span class="btn-tag">Обрати...</span> біля поля «Прошивка» і вкажіть файл <code>.apj</code> (саме для вашої моделі плати!). За потреби оберіть еталонний файл <code>.param</code>.
+            <span class="verify">Перевірка: під полем прошивки синій підказковий рядок підтвердить режим оновлення <code>.apj</code>.</span>
+          </li>
+          <li>
+            <strong>Перевірте опції:</strong> залиште COM-порт у значенні <code>Авто</code>. Для серійного борту поставте галочку <strong>«Вичистити калібрування датчиків»</strong>. Якщо хочете зберегти старі налаштування контролера — поставте <strong>«Створити резервну копію параметрів перед перезаписом»</strong>.
+            <span class="verify">Перевірка: галочки «Тільки підготувати...» та «Тільки прошити...» зняті (якщо виконуєте обидва етапи).</span>
+          </li>
+          <li>
+            <strong>Натисніть <span class="btn-tag">Підготувати та прошити</span> і підключіть USB-кабель</strong> (якщо контролер уже підключений — програма сама переведе Pixhawk 6C у режим завантажувача командою <code>param1 = 3</code> та підхопить порт <code>Pixhawk6C BL</code>).
+            <span class="verify">Перевірка: у журналі пройдуть етапи <code>Erase</code> → <code>Program</code> → <code>Verify</code>, після чого контролер перезавантажиться.</span>
+          </li>
+          <li>
+            <strong>Дочекайтеся завершення 3-прохідного запису параметрів.</strong> Не від'єднуйте USB-кабель, доки прогрес-бар не дійде до 100% і не з'явиться вікно про успішне завершення.
+            <span class="verify">Перевірка: на Проході 3 (контрольна звірка після перезавантаження) у журналі вказано <code>помилок: 0</code>, а статус програми повернувся у «Готовий до роботи».</span>
+          </li>
+        </ol>
+
+        <div class="alert ok">
+          <span class="alert-title">Чому запис параметрів відбувається у 3 проходи?</span>
+          В ArduPilot багато налаштувань (наприклад, параметри CAN, другого GPS або Lua-скриптів) стають доступними лише <strong>після увімкнення активатора</strong> (<code>*_ENABLE</code>, <code>*_TYPE</code>, <code>*_DRIVER</code>, <code>*_PROTOCOL</code>) і перезавантаження контролера. Bittec Flasher записує активатори першими, чекає підтвердження <code>PARAM_VALUE</code> на кожен параметр, перезавантажує плату і дозаписує залежні параметри на наступному проході.
+        </div>
+      </section>
+
+      <!-- 5. Первинна прошивка DFU -->
+      <section class="card" id="flash-dfu">
+        <h2>5. Сценарій 2: Первинна прошивка чистої плати через STM32 DFU</h2>
+        <p>Цей режим потрібен для нових плат без завантажувача ArduPilot (наприклад, <strong>Matek H743</strong> із заводською прошивкою INAV/Betaflight або чистим контролером) з використанням файлу <code>*_with_bl.hex</code> або <code>.bin</code>.</p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Переведіть контролер у режим DFU:</strong> на відключеній від живлення платі затисніть кнопку <code>BOOT</code> і, не відпускаючи її, підключіть USB-кабель до комп'ютера. Через 2 секунди відпустіть кнопку <code>BOOT</code>.
+            <span class="verify">Перевірка: натисніть <span class="btn-tag">Перевірити DFU</span> у вікні програми — у журналі має з'явитися пристрій <code>STM32 BOOTLOADER</code> / <code>Internal Flash</code>.</span>
+          </li>
+          <li>
+            <strong>Якщо DFU-пристрій не знайдено:</strong> перевірте в «Диспетчері пристроїв» Windows, чи встановлено драйвер <code>WinUSB</code> для <code>STM32 BOOTLOADER</code> (за потреби встановіть його утилітою <em>ImpulseRC Driver Fixer</em> або <em>Zadig</em>).
+            <span class="verify">Перевірка: повторне натискання <span class="btn-tag">Перевірити DFU</span> знаходить контролер без помилок доступу.</span>
+          </li>
+          <li>
+            <strong>Оберіть файл прошивки <code>*_with_bl.hex</code></strong> (з обов'язковою наявністю завантажувача <code>with_bl</code>) та за потреби файл параметрів <code>.param</code>, після чого натисніть <span class="btn-tag">Підготувати та прошити</span>.
+            <span class="verify">Перевірка: пройде запис через вбудований <code>dfu-util</code>, плата перезавантажиться вже як контролер ArduPilot і підключиться по MAVLink для заливки параметрів.</span>
+          </li>
+        </ol>
+
+        <div class="alert warn">
+          <span class="alert-title">Якщо плата має захист пам'яті (RDP / WRP)</span>
+          Якщо під час перевірки DFU або прошивки програма повідомляє про захист читання/запису флеш-пам'яті, переведіть плату в режим DFU та натисніть кнопку <span class="btn-tag">Зняти захист</span>. Після зняття захисту контролер перезавантажиться з повністю очищеною пам'яттю — знову переведіть його в DFU кнопкою <code>BOOT</code> і повторіть прошивку.
+        </div>
+      </section>
+
+      <!-- 6. Серія бортів і параметри -->
+      <section class="card" id="batch-params">
+        <h2>6. Сценарій 3: Робота лише з параметрами та серійна підготовка бортів</h2>
+        <p>Коли на кількох однотипних бортах уже встановлена однакова версія прошивки і потрібно швидко залити перевірений еталон параметрів:</p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Оберіть еталонний файл <code>.param</code></strong> (поле прошивки можна не заповнювати) та поставте галочку <strong>☑ Тільки підготувати й залити параметри</strong>.
+            <span class="verify">Перевірка: поле прошивки ігнорується, активний режим заливки параметрів.</span>
+          </li>
+          <li>
+            <strong>Увімкніть захист індивідуальних даних борту:</strong> поставте галочку <strong>☑ Вичистити калібрування датчиків</strong>. Якщо рульові машинки на цьому борті вже налаштовані вручну — також поставте <strong>☑ Не перезаписувати налаштування сервоприводів (<code>SERVO*</code>)</strong>.
+            <span class="verify">Перевірка: потрібні прапорці активні.</span>
+          </li>
+          <li>
+            <strong>Увімкніть резервне копіювання (рекомендовано):</strong> поставте <strong>☑ Створити резервну копію параметрів перед перезаписом</strong>. Резервний файл збережеться у підпапку <code>backup_YYYY-MM-DD</code>.
+            <span class="verify">Перевірка: під полем назви файлу відображається актуальний шлях до папки резерву.</span>
+          </li>
+          <li>
+            <strong>Натисніть <span class="btn-tag">Підготувати та прошити</span></strong> та дочекайтеся завершення 3 проходів. Після завершення можна натиснути <span class="btn-tag">Порівняти з польотником</span>, щоб візуально переконатися, що вкладка «Основні відмінності» має <code>0</code> розбіжностей.
+            <span class="verify">Перевірка: поруч із вихідним файлом створено <code>*_clean.param</code>, резерв збережено, у вкладці «Основні відмінності» — 0 розбіжностей.</span>
+          </li>
+        </ol>
+
+        <h3>Що програма автоматично видаляє при підготовці файлу параметрів</h3>
+        <ul>
+          <li>Апаратні ідентифікатори датчиків (<code>*_DEVID</code>, <code>*_DEV_ID*</code>, <code>INS_*_ID</code>, <code>COMPASS_PRIO*_ID</code>).</li>
+          <li>Службові лічильники, які контролер не дозволяє змінювати (<code>MIS_TOTAL</code>, <code>FENCE_TOTAL</code>, <code>RALLY_TOTAL</code>, <code>STAT_*</code>, <code>BRD_BOOT_COUNT</code>, <code>FORMAT_VERSION</code>, <code>SYSID_SW_*</code>, <code>SIM_*</code>).</li>
+          <li>Динамічні показники середовища та температур (<code>BARO*_GND_PRESS</code>, <code>BARO*_GND_TEMP</code>, <code>INS_*_CALTEMP</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 7. Типові помилки -->
+      <section class="card" id="troubleshooting">
+        <h2>7. Типові помилки та їх швидке вирішення</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 34%;">Повідомлення / Симптом</th>
+                <th style="width: 30%;">Причина</th>
+                <th>Як виправити</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>WARNING: Firmware not suitable for this board (board_type=... board_id=...)</code></td>
+                <td>Обрано файл прошивки <code>.apj</code> від іншої моделі плати (наприклад, <code>board_id=1013</code> від MatekH743 намагаєтесь записати у Pixhawk 6C <code>56</code> або Pixhawk 6C Mini <code>38</code>).</td>
+                <td>Натисніть <span class="btn-tag">Зупинити</span> і завантажте файл <code>.apj</code> саме під вашу модифікацію плати (<code>Pixhawk6C</code> для <code>56</code> або <code>Pixhawk6C-Mini</code> для <code>38</code>).</td>
+              </tr>
+              <tr>
+                <td>Не підключається по MAVLink / порт зайнятий (<code>Access is denied</code>)</td>
+                <td>COM-порт утримує інша програма або кабель USB працює лише на зарядку.</td>
+                <td>Закрийте Mission Planner, QGroundControl, PuTTY. Перепідключіть кабель напряму в ПК, натисніть <span class="btn-tag">Оновити порти</span>.</td>
+              </tr>
+              <tr>
+                <td><code>No DFU capable USB device available</code></td>
+                <td>Контролер не в режимі DFU або відсутній драйвер <code>WinUSB</code>.</td>
+                <td>Підключайте USB із затиснутою кнопкою <code>BOOT</code>. Перевірте драйвер <code>STM32 BOOTLOADER</code> через Zadig / ImpulseRC Driver Fixer.</td>
+              </tr>
+              <tr>
+                <td>Після заливки в Mission Planner (<code>ParamCompare</code>) відрізняються <code>MIS_TOTAL</code>, <code>STAT_*</code>, <code>COMPASS_*</code>, <code>INS_ACC*</code></td>
+                <td>Це службові лічильники «тільки для читання» або індивідуальні калібрування датчиків конкретного борту.</td>
+                <td>Це нормальна поведінка. <strong>Не перезаписуйте</strong> їх чужими значеннями. Для коректної перевірки використовуйте кнопку <span class="btn-tag">Порівняти з польотником</span> у Bittec Flasher.</td>
+              </tr>
+              <tr>
+                <td>Параметри залились, але в журналі є рядок «відсутні на контролері»</td>
+                <td>Частина параметрів належить іншій версії прошивки ArduPilot або функції, не включеній у збірку.</td>
+                <td>Перевірте збіг версії прошивки кнопкою <span class="btn-tag">Порівняти з польотником</span>. За потреби оновіть прошивку до еталонного <code>.apj</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Ліцензія -->
+      <section class="card" id="license">
+        <h2>8. Ліцензія та ресурси проєкту</h2>
+        <p>
+          <strong>Bittec Flasher</strong> є вільним програмним забезпеченням із відкритим вихідним кодом та поширюється на умовах ліцензії <strong>GNU GPLv3</strong>. Програмне забезпечення надається «як є» (AS IS); відповідальність за перевірку конфігурації, передпольотну підготовку та безпеку польотів несе користувач.
+        </p>
+        <ul>
+          <li>Офіційна сторінка утиліти та інженерних калькуляторів: <code>https://www.bittec.com.ua/bittec-flasher/</code></li>
+          <li>Репозиторій та релізи з контрольними сумами: <code>https://github.com/zloytarik/bittec-flasher</code></li>
+        </ul>
+      </section>
+
+      <div class="footer">
+        © 2026 Bittec Aero &amp; Tech • Інструкція до Bittec Flasher v1.3.0 (UA)
+      </div>
+    </main>
+  </div>
+</body>
+</html>

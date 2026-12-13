@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bittec Flasher v1.3.0 — Complete User Manual</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #d1d5db;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --heading: #0f172a;
+      --muted: #64748b;
+      --primary: #198754;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --danger-bg: #fdf2f2;
+      --danger-border: #dc2626;
+      --danger-text: #7f1d1d;
+      --warn-bg: #fefce8;
+      --warn-border: #eab308;
+      --warn-text: #713f12;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --info-bg: #f1f5f9;
+      --code-bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Sidebar navigation */
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #f59e0b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--heading);
+    }
+
+    .ver-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-list li {
+      margin-bottom: 6px;
+    }
+
+    .nav-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-list a:hover {
+      background: var(--info-bg);
+      border-color: var(--border-soft);
+      color: var(--accent);
+    }
+
+    .nav-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Main content */
+    .content {
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--info-bg);
+      border: 1px solid var(--border-soft);
+      color: #334155;
+    }
+
+    .badge.green {
+      background: var(--ok-bg);
+      border-color: #86efac;
+      color: var(--ok-text);
+    }
+
+    .badge.blue {
+      background: var(--accent-soft);
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      color: var(--heading);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      color: var(--heading);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 16px;
+      color: var(--heading);
+    }
+
+    p { margin: 0 0 12px; }
+
+    ul, ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 13.5px;
+      margin: 10px 0 14px;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* Alert boxes */
+    .alert {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border-left: 4px solid;
+      font-size: 14.5px;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .alert.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .alert.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .alert.info {
+      background: var(--info-bg);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--heading);
+      font-weight: 700;
+    }
+
+    /* Comparison tab color chips */
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    .chip-red { background: #fee2e2; color: #991b1b; }
+    .chip-blue { background: #e0e7ff; color: #3730a3; }
+    .chip-orange { background: #ffedd5; color: #9a3412; }
+    .chip-slate { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .chip-yellow { background: #fef3c7; color: #92400e; }
+    .chip-gray { background: #ffffff; color: #777777; border: 1px solid #d1d5db; }
+    .chip-green { background: #dcfce7; color: #166534; }
+
+    /* Step cards */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 16px;
+      counter-reset: step-counter;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 12px 14px 12px 46px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      counter-increment: step-counter;
+    }
+
+    .step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verify {
+      display: block;
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: #166534;
+    }
+
+    .btn-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .sidebar {
+        position: static;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .sidebar { display: none; }
+      .layout { display: block; max-width: 100%; padding: 0; }
+      .card { border: none; padding: 0 0 18px; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-title">Bittec Flasher</span>
+        <span class="ver-pill">v1.3.0</span>
+      </div>
+      <ul class="nav-list">
+        <li><a href="#safety">1. Safety &amp; First Launch</a></li>
+        <li><a href="#interface">2. Interface Overview</a></li>
+        <li><a href="#compare">3. Compare with FC</a></li>
+        <li><a href="#flash-apj">4. ArduPilot Update (.apj)</a></li>
+        <li><a href="#flash-dfu">5. Initial DFU Flashing</a></li>
+        <li><a href="#batch-params">6. Parameters &amp; Fleet Setup</a></li>
+        <li><a href="#troubleshooting">7. Troubleshooting</a></li>
+        <li><a href="#license">8. License &amp; Resources</a></li>
+      </ul>
+      <div class="nav-meta">
+        Offline User Reference.<br>
+        Compatible with: Windows 10 / 11 (x64), Pixhawk 6C, Matek H743, ArduPilot.
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Header -->
+      <section class="card">
+        <div class="hero-top">
+          <span class="badge green">Version v1.3.0</span>
+          <span class="badge blue">Ukrainian / English</span>
+          <span class="badge">Windows 10 / 11 (x64)</span>
+          <span class="badge">ArduPilot (.apj) + STM32 DFU</span>
+          <span class="badge">GNU GPLv3</span>
+        </div>
+        <h1>Bittec Flasher — User Manual</h1>
+        <p>
+          <strong>Bittec Flasher</strong> is a standalone engineering utility for flashing flight controllers (Pixhawk 6C, Pixhawk 6C Mini, Matek H743, and other ArduPilot boards), safely deploying parameter files across a fleet of aircraft, backing up existing configurations, and comparing installed firmware and parameters against reference files without modifying the controller.
+        </p>
+        <div class="alert info">
+          <span class="alert-title">Quick Navigation by Task</span>
+          Need to <strong>inspect a flight controller without making changes</strong> — jump to <a href="#compare">Section 3: Compare with FC</a>.<br>
+          Need to <strong>update firmware and upload parameters</strong> on Pixhawk 6C — see <a href="#flash-apj">Section 4: ArduPilot Update (.apj)</a>.<br>
+          Need to <strong>flash a brand-new board</strong> via the BOOT button — see <a href="#flash-dfu">Section 5: Initial DFU Flashing</a>.
+        </div>
+      </section>
+
+      <!-- 1. Safety -->
+      <section class="card" id="safety">
+        <h2>1. Safety Requirements &amp; First Launch</h2>
+
+        <div class="alert danger">
+          <span class="alert-title">MANDATORY SAFETY CHECKS BEFORE CONNECTING</span>
+          <ul>
+            <li><strong>Remove all propellers</strong> (or disconnect motors / ICE ignition systems).</li>
+            <li><strong>Disconnect the main flight battery</strong>. Flashing, parameter writing, and comparison must be powered via USB from your PC only.</li>
+            <li><strong>Connect the flight controller directly</strong> to a reliable PC USB port using a quality data cable (avoid passive USB hubs).</li>
+            <li><strong>Close all software that may hold the COM port:</strong> Mission Planner, QGroundControl, Betaflight Configurator, PuTTY, etc.</li>
+          </ul>
+        </div>
+
+        <h3>First Launch on Windows (SmartScreen)</h3>
+        <p>
+          The utility is distributed as a portable <code>BittecFlasher.exe</code> binary and requires neither installation nor Python. Because this open-source build does not use a commercial code-signing certificate, Windows may display a <em>"Windows protected your PC"</em> prompt on first run:
+        </p>
+        <ol>
+          <li>Click <strong>"More info"</strong>.</li>
+          <li>Click <strong>"Run anyway"</strong>.</li>
+        </ol>
+
+        <h3>File Integrity Verification (SHA-256)</h3>
+        <p>To confirm that <code>BittecFlasher.exe</code> is intact and matches the official release, open <strong>Windows PowerShell</strong> in the file's directory and run:</p>
+        <pre><code>Get-FileHash BittecFlasher.exe -Algorithm SHA256</code></pre>
+        <p>Compare the resulting 64-character hash with <code>SHA256SUMS.txt</code> on the GitHub release page or at <code>bittec.com.ua/bittec-flasher/</code>.</p>
+      </section>
+
+      <!-- 2. Interface Overview -->
+      <section class="card" id="interface">
+        <h2>2. Interface Overview</h2>
+        <p>The language switcher <span class="btn-tag">UA</span> / <span class="btn-tag">ENG</span> is located in the top-right corner. Your selection is automatically saved in <code>bittec_flasher_cfg.json</code> next to the executable.</p>
+
+        <h3>"Firmware &amp; Parameter Files" Section</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%;">Field</th>
+                <th>Purpose &amp; Supported Formats</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Firmware (.apj / .hex / .bin)</strong></td>
+                <td>
+                  Reference firmware file on your PC:<br>
+                  • <code>.apj</code> — standard ArduPilot update for boards with an existing bootloader (Pixhawk 6C, Matek H743 after initial flashing).<br>
+                  • <code>*_with_bl.hex</code> or <code>.bin</code> — initial flashing of clean STM32 boards in DFU mode (includes the bootloader).
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Parameters (.param / .parm, optional)</strong></td>
+                <td>Reference flight controller parameter file (exported from Mission Planner). Leave empty if you only want to flash or compare firmware.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>"Connection &amp; Flashing Options" Section</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 34%;">Control / Checkbox</th>
+                <th>Behavior &amp; When to Use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>COM Port</strong> (default: <code>Auto</code>)</td>
+                <td>In <code>Auto</code> mode, the utility detects the controller via MAVLink and automatically picks up the bootloader port (including <code>Pixhawk6C BL</code>). Manual selection is only needed when multiple serial devices are connected simultaneously.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Refresh Ports</span></td>
+                <td>Re-scans available Windows COM ports after plugging in the USB cable.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Check DFU</span></td>
+                <td>Uses the bundled <code>dfu-util</code> to verify whether Windows detects a board in STM32 DFU mode (entered via the <code>BOOT</code> button).</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Unprotect</span></td>
+                <td>Removes STM32 flash Read/Write Protection (RDP / WRP) in DFU mode. <strong>Warning:</strong> this operation performs a full chip erase!</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Strip sensor calibrations</strong></td>
+                <td>Removes board-specific accelerometer, gyroscope, and compass calibration parameters (<code>INS_ACC*</code>, <code>INS_GYR*</code>, <code>COMPASS_*</code>) from the parameter file. <strong>Always enable for fleet deployment</strong> so calibrations from one aircraft are never copied to another.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Keep servo settings (ignore SERVO*)</strong></td>
+                <td>Skips all <code>SERVO*</code> parameters during upload. Ideal when control linkages, trims, and reversals are already mechanically adjusted on the airframe.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Backup current parameters before writing</strong></td>
+                <td>Reads all existing parameters from the controller over MAVLink prior to overwriting and saves them into an auto-created <code>backup_YYYY-MM-DD</code> subfolder. You can customize the filename and destination folder via <span class="btn-tag">Folder...</span>.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Prepare &amp; write parameters only</strong></td>
+                <td>Skips firmware flashing (<code>.apj / .hex</code>). Cleans the selected parameter file and writes it directly to the controller.</td>
+              </tr>
+              <tr>
+                <td><strong>☑ Flash firmware only</strong></td>
+                <td>Skips parameter handling and flashes only the selected firmware file.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Bottom Action Buttons</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 30%;">Button</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="btn-tag">Prepare Parameters Only</span></td>
+                <td>Works offline without connecting to a controller. Creates a cleaned <code>*_clean.param</code> file and a log of removed entries next to your source file.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Prepare &amp; Flash</span></td>
+                <td>Main execution button: runs the selected workflow (backup → firmware flash → 3-pass parameter upload → final verification).</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Compare with FC</span></td>
+                <td><strong>Safe read-only mode.</strong> Reads the installed firmware version and parameters from the connected flight controller and compares them against your selected PC files without writing anything.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Stop</span></td>
+                <td>Safely interrupts the current operation. Avoid clicking during active flash erase/write unless strictly necessary.</td>
+              </tr>
+              <tr>
+                <td><span class="btn-tag">Clear Log</span> / <span class="btn-tag">About</span></td>
+                <td>Clears the execution log panel or displays version, author, and license details.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Compare with FC -->
+      <section class="card" id="compare">
+        <h2>3. Compare with FC (Read-Only Inspection)</h2>
+        <p>
+          In 10–20 seconds, this feature verifies whether a flight controller matches your reference firmware and parameter files. The tool operates strictly in read-only mode and <strong>changes nothing</strong> on the board.
+        </p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Select reference files on your PC.</strong> Choose a firmware file (<code>.apj</code> / <code>.hex</code> / <code>.bin</code>), a parameter file (<code>.param</code> / <code>.parm</code>), or both.
+            <span class="verify">Verification: the selected file path(s) appear in the top input fields.</span>
+          </li>
+          <li>
+            <strong>Connect the flight controller via USB</strong> (main battery disconnected, Mission Planner closed) and wait 5–10 seconds for it to boot.
+            <span class="verify">Verification: the board status LEDs are active and Windows recognizes the COM port.</span>
+          </li>
+          <li>
+            <strong>Click <span class="btn-tag">Compare with FC</span>.</strong>
+            <span class="verify">Verification: a text report prefixed with <code>[COMPARE]</code> appears in the execution log, and the dedicated comparison window opens automatically.</span>
+          </li>
+        </ol>
+
+        <h3>Reading the Firmware Comparison Table</h3>
+        <p>The top panel compares two rows side by side: <strong>"Flight Controller (onboard)"</strong> (read via MAVLink) and <strong>"Reference file (on PC)"</strong>:</p>
+        <ul>
+          <li><span class="chip chip-green">Green cells</span> in <strong>Git hash</strong> and <strong>Board ID</strong> — firmware matches completely.</li>
+          <li><span class="chip chip-red">Red cells</span> — mismatch detected. The banner explicitly states the reason: <em>different firmware / git hash</em> or <em>different board_id</em>.</li>
+        </ul>
+
+        <h3>Reading the 4 Parameter Comparison Tabs</h3>
+        <p>Every parameter from your reference file is automatically sorted into one of four tabs. Table columns display <strong>"On Flight Controller"</strong> vs <strong>"Reference (PC file)"</strong>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 28%;">Tab / Color</th>
+                <th>Contents &amp; Recommended Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="chip chip-red">Main Diffs</span></td>
+                <td>Core flight, bus, battery, CAN, GPS, and PID parameters (e.g. <code>ARSPD_TYPE</code>, <code>CAN_P1_DRIVER</code>, <code>SERIAL*</code>). <strong>Always review this tab first.</strong></td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-blue">Servos SERVO*</span></td>
+                <td>All <code>SERVO1_*</code> … <code>SERVO16_*</code> settings (trims, min/max limits, reversals, output functions). Highlights mechanical setup differences for a specific airframe.</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-orange">Calibrations</span></td>
+                <td>Accelerometer, gyroscope, compass, airspeed offset, and horizon trim values (<code>INS_ACC*</code>, <code>INS_GYR*</code>, <code>COMPASS_*</code>, <code>ARSPD*_OFFSET</code>, <code>AHRS_TRIM_*</code>). Differences here are <strong>expected</strong> between separate airframes.</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-slate">Read-Only / Fixed</span></td>
+                <td>System counters and read-only fields (<code>*_DEVID</code>, <code>STAT_*</code>, <code>MIS_TOTAL</code>, <code>FENCE_TOTAL</code>, <code>RALLY_TOTAL</code>, <code>BARO*_GND_PRESS</code>, <code>INS_*_CALTEMP</code>). Managed automatically by the autopilot; differences are normal.</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-yellow">Missing on FC</span></td>
+                <td>The parameter exists in your reference file but not on the controller (usually due to a different ArduPilot version or a disabled feature flag such as <code>*_ENABLE = 0</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="chip chip-gray">Identical (gray text)</span></td>
+                <td>Parameters whose values already match. Toggle their visibility anytime using the <strong>"Show identical (gray)"</strong> checkbox at the top-right above the tabs.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. ArduPilot .apj Update -->
+      <section class="card" id="flash-apj">
+        <h2>4. Scenario 1: ArduPilot Firmware Update (.apj) &amp; Parameter Upload</h2>
+        <p>Use this workflow for <strong>Pixhawk 6C / 6C Mini</strong> and any controller that already has an ArduPilot bootloader installed.</p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Select files:</strong> click <span class="btn-tag">Browse...</span> next to Firmware and select the <code>.apj</code> file built for your exact board model. Optionally select a reference <code>.param</code> file.
+            <span class="verify">Verification: the blue hint line under the firmware field confirms <code>.apj</code> update mode.</span>
+          </li>
+          <li>
+            <strong>Configure options:</strong> leave COM Port on <code>Auto</code>. For fleet aircraft, check <strong>"Strip sensor calibrations"</strong>. To preserve existing board settings, check <strong>"Backup current parameters before writing"</strong>.
+            <span class="verify">Verification: both "Prepare &amp; write parameters only" and "Flash firmware only" remain unchecked when performing both steps.</span>
+          </li>
+          <li>
+            <strong>Click <span class="btn-tag">Prepare &amp; Flash</span> and connect USB</strong> (if already connected, the tool automatically reboots Pixhawk 6C into bootloader mode via <code>param1 = 3</code> and attaches to <code>Pixhawk6C BL</code>).
+            <span class="verify">Verification: the log shows <code>Erase</code> → <code>Program</code> → <code>Verify</code>, followed by an automatic controller reboot.</span>
+          </li>
+          <li>
+            <strong>Wait for the 3-pass parameter upload to complete.</strong> Do not unplug USB until the progress bar reaches 100% and the completion dialog appears.
+            <span class="verify">Verification: Pass 3 (post-reboot verification) reports <code>failed: 0</code>, and the status returns to Ready.</span>
+          </li>
+        </ol>
+
+        <div class="alert ok">
+          <span class="alert-title">Why Are Parameters Written in 3 Passes?</span>
+          In ArduPilot, dependent settings (such as CAN peripherals, secondary GPS, or Lua scripting parameters) only become available <strong>after enabling their parent activator</strong> (<code>*_ENABLE</code>, <code>*_TYPE</code>, <code>*_DRIVER</code>, <code>*_PROTOCOL</code>) and rebooting. Bittec Flasher writes activators first, confirms every write via <code>PARAM_VALUE</code> ACK, reboots the controller, and writes the newly exposed parameters on the subsequent pass.
+        </div>
+      </section>
+
+      <!-- 5. Initial DFU Flashing -->
+      <section class="card" id="flash-dfu">
+        <h2>5. Scenario 2: Initial Flashing of a Clean Board via STM32 DFU</h2>
+        <p>Use this mode for brand-new boards without an ArduPilot bootloader (such as <strong>Matek H743</strong> shipped with Betaflight/INAV or blank flash) using a <code>*_with_bl.hex</code> or <code>.bin</code> image.</p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Enter DFU mode:</strong> with the board unpowered, press and hold the <code>BOOT</code> button, plug the USB cable into your PC, and release <code>BOOT</code> after 2 seconds.
+            <span class="verify">Verification: click <span class="btn-tag">Check DFU</span> — the log should list <code>STM32 BOOTLOADER</code> / <code>Internal Flash</code>.</span>
+          </li>
+          <li>
+            <strong>If no DFU device is detected:</strong> open Windows Device Manager and verify that the <code>WinUSB</code> driver is bound to <code>STM32 BOOTLOADER</code> (install via <em>ImpulseRC Driver Fixer</em> or <em>Zadig</em> if needed).
+            <span class="verify">Verification: clicking <span class="btn-tag">Check DFU</span> again detects the board without access errors.</span>
+          </li>
+          <li>
+            <strong>Select the <code>*_with_bl.hex</code> firmware file</strong> (must include the bootloader) and optional <code>.param</code> file, then click <span class="btn-tag">Prepare &amp; Flash</span>.
+            <span class="verify">Verification: the bundled <code>dfu-util</code> flashes the board, which then reboots into ArduPilot and connects via MAVLink for parameter upload.</span>
+          </li>
+        </ol>
+
+        <div class="alert warn">
+          <span class="alert-title">Handling Flash Memory Protection (RDP / WRP)</span>
+          If DFU inspection or flashing reports read/write protection, put the board into DFU mode and click <span class="btn-tag">Unprotect</span>. The controller will erase flash and reboot — re-enter DFU mode using the <code>BOOT</code> button and run the flash again.
+        </div>
+      </section>
+
+      <!-- 6. Fleet & Parameters -->
+      <section class="card" id="batch-params">
+        <h2>6. Scenario 3: Parameter-Only Deployment &amp; Fleet Preparation</h2>
+        <p>When multiple airframes already run the same firmware version and you only need to deploy a verified reference parameter set:</p>
+
+        <ol class="step-list">
+          <li>
+            <strong>Select your reference <code>.param</code> file</strong> (the firmware field can remain empty) and check <strong>☑ Prepare &amp; write parameters only</strong>.
+            <span class="verify">Verification: firmware flashing is bypassed and parameter upload mode is active.</span>
+          </li>
+          <li>
+            <strong>Protect airframe-specific calibration data:</strong> check <strong>☑ Strip sensor calibrations</strong>. If the control surfaces are already mechanically trimmed, also check <strong>☑ Keep servo settings (ignore <code>SERVO*</code>)</strong>.
+            <span class="verify">Verification: the required protection checkboxes are enabled.</span>
+          </li>
+          <li>
+            <strong>Enable backup (recommended):</strong> check <strong>☑ Backup current parameters before writing</strong>. The backup file is stored automatically inside <code>backup_YYYY-MM-DD</code>.
+            <span class="verify">Verification: the backup preview path displays the expected folder and filename.</span>
+          </li>
+          <li>
+            <strong>Click <span class="btn-tag">Prepare &amp; Flash</span></strong> and wait for all 3 passes to finish. Optionally click <span class="btn-tag">Compare with FC</span> afterward to confirm that the <strong>Main Diffs</strong> tab shows <code>0</code> differences.
+            <span class="verify">Verification: <code>*_clean.param</code> is created, the backup is saved, and Main Diffs reports 0 mismatches.</span>
+          </li>
+        </ol>
+
+        <h3>Parameters Automatically Filtered During Preparation</h3>
+        <ul>
+          <li>Hardware sensor device IDs (<code>*_DEVID</code>, <code>*_DEV_ID*</code>, <code>INS_*_ID</code>, <code>COMPASS_PRIO*_ID</code>).</li>
+          <li>Read-only system counters rejected by the autopilot (<code>MIS_TOTAL</code>, <code>FENCE_TOTAL</code>, <code>RALLY_TOTAL</code>, <code>STAT_*</code>, <code>BRD_BOOT_COUNT</code>, <code>FORMAT_VERSION</code>, <code>SYSID_SW_*</code>, <code>SIM_*</code>).</li>
+          <li>Dynamic environmental and thermal values (<code>BARO*_GND_PRESS</code>, <code>BARO*_GND_TEMP</code>, <code>INS_*_CALTEMP</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 7. Troubleshooting -->
+      <section class="card" id="troubleshooting">
+        <h2>7. Troubleshooting Common Issues</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 34%;">Message / Symptom</th>
+                <th style="width: 30%;">Root Cause</th>
+                <th>Solution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>WARNING: Firmware not suitable for this board (board_type=... board_id=...)</code></td>
+                <td>The selected <code>.apj</code> file was compiled for a different board (e.g. flashing MatekH743 <code>board_id=1013</code> onto Pixhawk 6C <code>56</code> or Pixhawk 6C Mini <code>38</code>).</td>
+                <td>Click <span class="btn-tag">Stop</span> and select the <code>.apj</code> built for your exact board (<code>Pixhawk6C</code> for <code>56</code> or <code>Pixhawk6C-Mini</code> for <code>38</code>).</td>
+              </tr>
+              <tr>
+                <td>Cannot connect via MAVLink / <code>Access is denied</code></td>
+                <td>Another application is holding the COM port, or the USB cable is charge-only.</td>
+                <td>Close Mission Planner, QGroundControl, and PuTTY. Plug directly into a PC USB port with a data cable and click <span class="btn-tag">Refresh Ports</span>.</td>
+              </tr>
+              <tr>
+                <td><code>No DFU capable USB device available</code></td>
+                <td>The controller is not in DFU mode or the <code>WinUSB</code> driver is missing.</td>
+                <td>Hold <code>BOOT</code> while plugging in USB. Bind <code>WinUSB</code> to <code>STM32 BOOTLOADER</code> using Zadig or ImpulseRC Driver Fixer.</td>
+              </tr>
+              <tr>
+                <td>Mission Planner (<code>ParamCompare</code>) shows diffs on <code>MIS_TOTAL</code>, <code>STAT_*</code>, <code>COMPASS_*</code>, <code>INS_ACC*</code></td>
+                <td>These are read-only counters or unique sensor calibrations belonging to that specific airframe.</td>
+                <td>Expected behavior. <strong>Do not overwrite</strong> them with values from another board. Use <span class="btn-tag">Compare with FC</span> in Bittec Flasher for categorized verification.</td>
+              </tr>
+              <tr>
+                <td>Log reports parameters "missing on FC" after upload</td>
+                <td>Those parameters belong to a different ArduPilot version or a feature excluded from the installed build.</td>
+                <td>Run <span class="btn-tag">Compare with FC</span> to verify firmware version alignment and update to the reference <code>.apj</code> if required.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. License -->
+      <section class="card" id="license">
+        <h2>8. License &amp; Project Resources</h2>
+        <p>
+          <strong>Bittec Flasher</strong> is free, open-source software distributed under the <strong>GNU GPLv3</strong> license. It is provided "AS IS" without warranty of any kind; the operator remains solely responsible for configuration verification, pre-flight checks, and flight safety.
+        </p>
+        <ul>
+          <li>Official tool page &amp; UAV engineering calculators: <code>https://www.bittec.com.ua/bittec-flasher/</code></li>
+          <li>Source code repository, releases &amp; checksums: <code>https://github.com/zloytarik/bittec-flasher</code></li>
+        </ul>
+      </section>
+
+      <div class="footer">
+        © 2026 Bittec Aero &amp; Tech • Bittec Flasher v1.3.0 User Manual (EN)
+      </div>
+    </main>
+  </div>
+</body>
+</html>

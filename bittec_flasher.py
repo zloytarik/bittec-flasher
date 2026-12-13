@@ -137,6 +137,7 @@ UI_TEXT = {
         "btn_stop": "Зупинити",
         "btn_clear": "Очистити лог",
         "btn_about": "Про програму",
+        "btn_manual": "Інструкція",
         "frame_log": "Журнал виконання",
         "status_ready": "Готовий до роботи",
         "fw_empty": "Режим прошивки: оберіть .apj (оновлення ArduPilot) або *_with_bl.hex (первинна прошивка DFU)",
@@ -185,6 +186,7 @@ UI_TEXT = {
         "btn_stop": "Stop",
         "btn_clear": "Clear Log",
         "btn_about": "About",
+        "btn_manual": "Manual",
         "frame_log": "Execution Log",
         "status_ready": "Ready",
         "fw_empty": "Flashing mode: select .apj (ArduPilot update) or *_with_bl.hex (initial DFU flash)",
@@ -623,6 +625,7 @@ class BittecFlasherGUI:
         self.btn_run.configure(text=self._t("btn_run"))
         self.btn_stop.configure(text=self._t("btn_stop"))
         self.btn_about.configure(text=self._t("btn_about"))
+        self.btn_manual.configure(text=self._t("btn_manual"))
         self.btn_clear_log.configure(text=self._t("btn_clear"))
         self.frame_log.configure(text=self._t("frame_log"))
         if lang == "ua":
@@ -653,6 +656,8 @@ class BittecFlasherGUI:
         top_bar.pack(fill="x", padx=10, pady=(6, 0))
         lang_box = tk.Frame(top_bar)
         lang_box.pack(side="right")
+        self.btn_manual = ttk.Button(top_bar, text=self._t("btn_manual"), command=self._open_manual)
+        self.btn_manual.pack(side="right", padx=(0, 10))
         self._flag_ua_img = self._create_flag_ua()
         self._flag_uk_img = self._create_flag_uk()
         self.btn_lang_ua = tk.Button(lang_box, text=" UA", image=self._flag_ua_img, compound="left", padx=6, pady=1, cursor="hand2", command=lambda: self._set_language("ua"))
@@ -746,6 +751,35 @@ class BittecFlasherGUI:
             self.fw_mode_var.set(self._t("fw_dfu"))
         else:
             self.fw_mode_var.set(self._t("fw_bad", ext=ext))
+
+    def _open_manual(self):
+        import shutil
+        import sys
+        import tempfile
+        import webbrowser
+
+        lang = self.lang_var.get()
+        fname = "manual_en.html" if lang == "en" else "manual_ua.html"
+        candidates = []
+        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+            candidates.append(Path(sys._MEIPASS) / fname)
+        candidates.append(Path(sys.executable).resolve().parent / fname)
+        candidates.append(Path(__file__).resolve().parent / fname)
+
+        src = next((c for c in candidates if c.is_file()), None)
+        if src is None:
+            messagebox.showerror(
+                "Error" if lang == "en" else "Помилка",
+                f"Manual file not found: {fname}" if lang == "en" else f"Не знайдено файл інструкції: {fname}",
+            )
+            return
+
+        try:
+            target = Path(tempfile.gettempdir()) / f"BittecFlasher_{fname}"
+            shutil.copyfile(src, target)
+            webbrowser.open(target.as_uri())
+        except Exception:
+            webbrowser.open(src.as_uri())
 
     def _show_about(self):
         dfu_path = find_dfu_util()
